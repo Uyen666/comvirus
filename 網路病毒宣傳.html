@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <title>Win7 Chaos Simulator</title>
+    <style>
+        /* --- 基礎設定 (保持原版正常外觀) --- */
+        body { margin: 0; overflow: hidden; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #000; background-image: url('https://s.yimg.com/ny/api/res/1.2/_FxB4ZIcxeJtIfnYk7MQTg--/YXBwaWQ9aGlnaGxhbmRlcjt3PTk2MDtoPTU0MDtjZj13ZWJw/https://media.zenfs.com/zh-Hant-TW/homerun/twtech.techbang.com/b6f1b2ea43b81e0b868cbd6f81f456f9'); background-size: cover; background-position: center; user-select: none; }
+        #desktop { width: 100vw; height: calc(100vh - 40px); position: relative; }
+
+        /* 桌面圖標 */
+        .desktop-icon { width: 70px; height: 80px; position: absolute; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; cursor: pointer; color: white; text-shadow: 0px 2px 4px rgba(0,0,0,0.9); padding: 5px; border: 1px solid transparent; border-radius: 3px; }
+        .desktop-icon:hover { background-color: rgba(255, 255, 255, 0.2); border: 1px solid rgba(255, 255, 255, 0.4); }
+        .icon-img { width: 48px; height: 48px; background-color: transparent; margin-bottom: 5px; font-size: 40px; text-align: center; line-height: 48px; }
+        .icon-text { font-size: 12px; text-align: center; line-height: 1.2; }
+
+        /* 視窗 */
+        .window { position: absolute; width: 350px; background-color: #f0f0f0; border-radius: 8px 8px 3px 3px; box-shadow: 0 0 15px rgba(0,0,0,0.4), 0 0 0 1px rgba(255,255,255,0.3) inset; border: 1px solid rgba(0,0,0,0.4); display: flex; flex-direction: column; overflow: hidden; animation: popIn 0.2s cubic-bezier(0.2, 0.8, 0.2, 1); }
+        @keyframes popIn { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+        .title-bar { height: 35px; background: linear-gradient(to bottom, rgba(200,220,255,0.8) 0%, rgba(160,200,255,0.6) 100%); backdrop-filter: blur(5px); padding: 0 10px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(255,255,255,0.3); cursor: default; }
+        .title-text { font-size: 14px; color: #333; text-shadow: 0 0 5px rgba(255,255,255,0.8); font-weight: bold; }
+
+        .close-btn { width: 50px; height: 30px; font-size: 18px; line-height: 28px; background: radial-gradient(circle at center, #e08080 0%, #a03030 100%); border: 1px solid #802020; border-radius: 3px; box-shadow: inset 0 1px 0 rgba(255,255,255,0.4); color: white; text-align: center; cursor: pointer; }
+        .close-btn:hover { background: radial-gradient(circle at center, #ffadad 0%, #d04040 100%); box-shadow: 0 0 5px #ff5050; }
+
+        .content { padding: 15px; background: white; font-size: 14px; color: #333; flex-grow: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; border: 1px solid #a0a0a0; margin: 5px; margin-top: 0; }
+        button.action-btn { padding: 4px 20px; background: linear-gradient(to bottom, #f0f0f0 0%, #dcdcdc 50%, #c8c8c8 51%, #dcdcdc 100%); border: 1px solid #707070; border-radius: 3px; box-shadow: inset 0 0 2px white; cursor: pointer; font-family: 'Segoe UI', sans-serif; }
+        button.action-btn:active { box-shadow: inset 0 0 3px rgba(0,0,0,0.2); background: #dcdcdc; }
+        .timer-bar { height: 4px; background: transparent; width: 100%; margin-top: auto; }
+        .timer-fill { height: 100%; background: #ff3333; width: 100%; transition: width linear; }
+
+        /* 工作列 */
+        #taskbar { position: absolute; bottom: 0; width: 100%; height: 40px; background: linear-gradient(to bottom, rgba(20,30,50,0.9) 0%, rgba(10,15,25,0.95) 100%); backdrop-filter: blur(5px); border-top: 1px solid rgba(255,255,255,0.3); display: flex; align-items: center; padding-left: 10px; z-index: 999999; }
+        #start-btn { width: 34px; height: 34px; border-radius: 50%; background: radial-gradient(circle, #3080e0 0%, #104080 50%, #052040 100%); border: 1px solid rgba(255,255,255,0.4); box-shadow: 0 0 5px rgba(0,100,255,0.5), inset 0 0 5px rgba(255,255,255,0.5); display: flex; justify-content: center; align-items: center; font-weight: bold; color: white; font-style: italic; cursor: pointer; font-family: serif; }
+        #start-btn:hover { box-shadow: 0 0 10px rgba(50,150,255,0.8); }
+
+        /* [恐怖修改] 失敗畫面容器 */
+        #game-over {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: black; z-index: 1000000;
+            justify-content: center; align-items: center; overflow: hidden;
+        }
+        
+        /* [恐怖修改] 這是你漏掉的部分：恐怖圖片樣式 */
+        #scare-image {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            /* 這裡換成你想用的恐怖 GIF */
+            background-image: url('https://media1.tenor.com/m/bpwoArWF8hoAAAAd/scary-face.gif'); 
+            background-size: cover; background-position: center; background-repeat: no-repeat;
+            display: none; /* 預設隱藏 */
+            //animation: scareFlash 0.5s infinite; /* 不閃爍動畫 */
+        }
+        
+        @keyframes scareFlash {
+            0% { filter: invert(0); transform: scale(1); }
+            50% { filter: invert(1) contrast(2); transform: scale(1.1) rotate(2deg); }
+            100% { filter: invert(0); transform: scale(1.05) rotate(-2deg); }
+        }
+
+        /* 瀏覽器與安裝精靈 */
+        .browser-window { width: 600px; height: 450px; background: #eef3fa; }
+        .browser-toolbar { height: 60px; background: #dceaf8; border-bottom: 1px solid #a0a0a0; display: flex; flex-direction: column; padding: 5px 10px; }
+        .nav-buttons { display: flex; gap: 5px; margin-bottom: 5px; }
+        .nav-btn { width: 25px; height: 25px; border-radius: 50%; border: 1px solid #a0a0a0; background: white; text-align: center; line-height: 23px; color: #555; font-size: 14px; cursor: default; }
+        .address-bar-container { display: flex; gap: 10px; align-items: center; }
+        .address-bar { flex-grow: 1; background: white; border: 1px solid #7f9db9; padding: 2px 5px; font-family: 'Segoe UI', sans-serif; font-size: 13px; color: #333; height: 20px; display: flex; align-items: center; }
+        .browser-viewport { background: white; flex-grow: 1; padding: 20px; overflow-y: auto; font-family: Arial, sans-serif; }
+        .google-logo { font-size: 40px; font-weight: bold; text-align: center; margin-bottom: 20px; }
+        .search-box { width: 80%; height: 30px; border: 1px solid #ccc; margin: 0 auto; display: block; font-size: 16px; padding-left: 10px; line-height: 30px; }
+        .search-result { margin-bottom: 15px; }
+        .search-link { color: #1a0dab; text-decoration: underline; font-size: 18px; cursor: pointer; }
+        .search-desc { color: #545454; font-size: 14px; }
+        .installer-window { width: 400px; height: 300px; background: #f0f0f0; }
+        .installer-banner { height: 60px; background: linear-gradient(to right, #000080, #104080); color: white; padding: 10px 20px; display: flex; flex-direction: column; justify-content: center; }
+        .installer-content { padding: 20px; flex-grow: 1; font-size: 13px; }
+        .progress-container { width: 100%; height: 20px; background: #fff; border: 1px solid #888; margin-top: 20px; }
+        .progress-fill { width: 0%; height: 100%; background: #00cc00; transition: width 0.2s; }
+    </style>
+</head>
+<body>
+
+<div id="desktop">
+    <div class="desktop-icon" style="top: 20px; left: 20px;" onclick="startTask()">
+        <div class="icon-img">🌐</div> <div class="icon-text">Internet<br>Explorer</div>
+    </div>
+    <div class="desktop-icon" style="top: 120px; left: 20px;">
+        <div class="icon-img">🗑️</div> <div class="icon-text">Recycle Bin</div>
+    </div>
+</div>
+
+<div id="taskbar">
+    <div id="start-btn">W</div>
+    <div style="color: white; margin-left: auto; margin-right: 15px; font-size: 12px;"><span id="clock">12:00 PM</span></div>
+</div>
+
+<div id="game-over">
+    <div id="scare-image"></div>
+    <div style="z-index: 2; text-align: center; color: white;">
+        <p>A problem has been detected...</p><br><p>VIRUS_OVERLOAD_ERROR</p><br>
+        <button onclick="location.reload()" style="background:white; border:none; padding:5px 10px; cursor:pointer;">Restart Game</button>
+    </div>
+</div>
+
+<script>
+    const desktop = document.getElementById('desktop');
+    let isGameOver = false;
+    let taskZIndex = 100;    
+    let popupZIndex = 20000; 
+    let hasWon = false; // [新增] 用來判斷是否已經勝利
+
+    // 音效
+    const audioError = new Audio('https://www.myinstants.com/media/sounds/windows-xp-error.mp3'); 
+    const audioWin = new Audio('https://www.myinstants.com/media/sounds/tada_1.mp3');
+    // [高能注意] 失敗時的尖叫聲
+    const audioScream = new Audio('https://cdn.pixabay.com/download/audio/2025/04/09/audio_c123612766.mp3?filename=female-zombie-screams-324744.mp3'); 
+    audioScream.volume = 1.0; 
+
+    function playSound(type) {
+        let soundClone;
+        switch(type) {
+            case 'error': soundClone = audioError.cloneNode(); soundClone.volume = 0.6; break;
+            case 'win': soundClone = audioWin.cloneNode(); break;
+            case 'fail': 
+                // 這裡留空，因為失敗時我們要直接播放 audioScream
+                break;
+        }
+        if (soundClone) soundClone.play().catch(e => console.log("Audio fail:", e));
+    }
+
+    setInterval(() => {
+        const now = new Date();
+        let hours = now.getHours(); const ampm = hours >= 12 ? 'PM' : 'AM';
+        hours = hours % 12; hours = hours ? hours : 12; 
+        const minutes = now.getMinutes().toString().padStart(2, '0');
+        document.getElementById('clock').textContent = `${hours}:${minutes} ${ampm}`;
+    }, 1000);
+
+    let taskStage = 0; 
+    let browserWin = null; 
+    let installerWin = null; 
+    const targetSearchText = "download super antivirus free";
+    let currentTypedIndex = 0;
+
+    function spawnPopup() {
+        if (isGameOver) return;
+        
+        if (document.querySelectorAll('.window').length >= 7) return;
+
+        playSound('error');
+        const win = document.createElement('div');
+        win.className = 'window';
+        
+        const x = Math.random() * (window.innerWidth - 380);
+        const y = Math.random() * (window.innerHeight - 300);
+        win.style.left = x + 'px'; win.style.top = y + 'px';
+        win.style.zIndex = ++popupZIndex;
+        win.onmousedown = () => { win.style.zIndex = ++popupZIndex; };
+
+        const errors = ["System Error 32", "Memory Leak", "Infected!", "Update Required", "Trojan Detected", "Worm Found"];//隨機視窗名字
+        const randomError = errors[Math.floor(Math.random() * errors.length)];
+
+        win.innerHTML = `
+            <div class="title-bar"><span class="title-text">Windows Security</span><div class="close-btn">X</div></div>
+            <div class="content">
+                <div style="display:flex; align-items:center; gap:10px;">
+                    <span style="font-size:30px; color:red;">X</span><p style="margin:0;">${randomError}</p>
+                </div>
+                <button class="action-btn">Si</button>
+            </div>
+            <div class="timer-bar"><div class="timer-fill"></div></div>
+        `;
+
+        let duration = 5000; 
+        if (taskStage === 6) duration = 6000; 
+
+        const timerFill = win.querySelector('.timer-fill');
+        timerFill.style.width = '100%';
+        setTimeout(() => { timerFill.style.transition = `width ${duration}ms linear`; timerFill.style.width = '0%'; }, 50);
+
+        const deathTimer = setTimeout(() => { if (!isGameOver && win.parentNode) triggerGameOver(); }, duration);
+        const close = (e) => { e.stopPropagation(); clearTimeout(deathTimer); if (win.parentNode) desktop.removeChild(win); };
+        win.querySelector('.close-btn').onclick = close;
+        win.querySelector('.action-btn').onclick = close;
+        desktop.appendChild(win);
+    }
+
+    function gameLoop() {
+        if (isGameOver) return;
+
+        let nextSpawnTime = 3000; 
+        switch (taskStage) {
+            case 0: nextSpawnTime = 3000; break;
+            case 1: nextSpawnTime = 2800; break;
+            case 2: case 3: nextSpawnTime = 2500; break;
+            case 4: case 5: nextSpawnTime = 2000; break;
+            case 6: nextSpawnTime = 1500; break; 
+        }
+        nextSpawnTime += (Math.random() * 400 - 200);
+        spawnPopup();
+        setTimeout(gameLoop, nextSpawnTime);
+    }
+
+    // [恐怖修改] 觸發 Jump Scare 的邏輯
+    function triggerGameOver() {
+	
+	// [關鍵修改] 如果已經贏了，就直接離開，不要執行嚇人程式
+    	if (hasWon) return;
+
+        isGameOver = true;
+        
+        // 1. 播放尖叫聲
+        audioScream.play().catch(e => console.log("請先與網頁互動以播放音效"));
+        
+        // 2. 顯示黑色背景
+        const gameOverScreen = document.getElementById('game-over');
+        gameOverScreen.style.display = 'flex';
+        
+        // 3. 顯示恐怖圖片
+        document.getElementById('scare-image').style.display = 'block';
+
+        // 3秒後自動重新整理
+        setTimeout(() => {
+            location.reload();
+        }, 3000);
+    }
+
+    function startTask() { if (taskStage > 0) return; taskStage = 1; createBrowserWindow(); }
+
+    function createBrowserWindow() {
+        browserWin = document.createElement('div'); browserWin.className = 'window browser-window';
+        browserWin.style.left = '100px'; browserWin.style.top = '50px'; browserWin.style.zIndex = ++taskZIndex;
+        browserWin.onmousedown = () => { browserWin.style.zIndex = ++taskZIndex; };
+        browserWin.innerHTML = `
+            <div class="title-bar"><span class="title-text">Internet Explorer</span><div class="close-btn" onclick="closeBrowser()">X</div></div>
+            <div class="browser-toolbar"><div class="nav-buttons"><div class="nav-btn">←</div><div class="nav-btn">→</div></div><div class="address-bar-container"><span>Address:</span><div class="address-bar" id="url-bar">http://www.search-engine.com</div></div></div>
+            <div class="browser-viewport" id="browser-view"><div style="margin-top:50px;"><div class="google-logo"><span style="color:blue">G</span><span style="color:red">o</span><span style="color:orange">o</span><span style="color:blue">g</span><span style="color:green">l</span><span style="color:red">e</span></div><div class="search-box" id="fake-input"></div><p style="text-align:center; color:#666; font-size:12px; margin-top:10px;">(請按鍵盤任意鍵輸入搜尋內容)</p></div></div>
+        `;
+        desktop.appendChild(browserWin); document.addEventListener('keydown', handleTyping);
+    }
+
+    function handleTyping(e) {
+        if (taskStage !== 1 || !browserWin) return; if (e.key.length > 1) return; 
+        if (currentTypedIndex < targetSearchText.length) {
+            currentTypedIndex++; const currentText = targetSearchText.substring(0, currentTypedIndex);
+            const inputDiv = document.getElementById('fake-input'); if (inputDiv) inputDiv.textContent = currentText + "|";
+            if (currentTypedIndex === targetSearchText.length) setTimeout(showSearchResults, 500);
+        }
+    }
+
+    function showSearchResults() {
+        taskStage = 2; document.removeEventListener('keydown', handleTyping);
+        const view = document.getElementById('browser-view'); document.getElementById('url-bar').textContent = "http://www.google.com/search?q=antivirus";
+        view.innerHTML = `
+            <p style="color:#666">About 1,000,000 results (0.23 seconds)</p>
+            <div class="search-result"><div class="search-link" onclick="spawnPopup()">Free Antivirus (NO VIRUS) 100% LEGIT</div><div class="search-desc">Download now for free. Definitely not a virus. Trust us.</div></div>
+            <div class="search-result"><div class="search-link" onclick="openOfficialSite()">Super Antivirus Official Site</div><div class="search-desc">The world's most trusted security software. Protect your PC today.</div></div>
+            <div class="search-result"><div class="search-link" onclick="spawnPopup()">Win a Free iPhone!!!</div><div class="search-desc">Click here to claim your prize instantly!</div></div>
+        `;
+    }
+
+    function openOfficialSite() {
+        taskStage = 3; const view = document.getElementById('browser-view'); document.getElementById('url-bar').textContent = "http://www.super-antivirus.com";
+        view.innerHTML = `<div style="text-align:center; padding-top:20px;"><h1 style="color:#000080;">Super Antivirus 2026</h1><p>Ultimate Protection for your Windows 7 System.</p><br><button style="font-size:20px; padding:10px 30px; cursor:pointer;" onclick="downloadFile()">DOWNLOAD INSTALLER (.exe)</button></div>`;
+    }
+
+    function downloadFile() {
+        taskStage = 4; const view = document.getElementById('browser-view'); view.innerHTML = `<p style="text-align:center; margin-top:50px;">Downloading setup.exe...</p>`;
+        setTimeout(() => { closeBrowser(); spawnInstallerIcon(); }, 2000);
+    }
+
+    function closeBrowser() { if (browserWin && browserWin.parentNode) { desktop.removeChild(browserWin); browserWin = null; } }
+
+    function spawnInstallerIcon() {
+        const icon = document.createElement('div'); icon.className = 'desktop-icon'; icon.style.top = '220px'; icon.style.left = '200px';
+        icon.innerHTML = `<div class="icon-img">📦</div><div class="icon-text">setup.exe</div>`;
+        icon.onclick = () => { desktop.removeChild(icon); startInstaller(); }; desktop.appendChild(icon);
+        alert("下載完成！請在桌面尋找 setup.exe 並執行安裝。");
+    }
+
+    function startInstaller() {
+        taskStage = 5; installerWin = document.createElement('div'); installerWin.className = 'window installer-window';
+        installerWin.style.left = 'calc(50% - 200px)'; installerWin.style.top = 'calc(50% - 150px)'; installerWin.style.zIndex = ++taskZIndex;
+        installerWin.onmousedown = () => { installerWin.style.zIndex = ++taskZIndex; };
+        installerWin.innerHTML = `
+            <div class="title-bar"><span class="title-text">Super Antivirus Setup</span></div>
+            <div class="installer-banner"><div style="font-weight:bold; font-size:16px;">Welcome</div><div>Antivirus Installation Wizard</div></div>
+            <div class="installer-content" id="install-content"><p>This wizard will guide you through the installation.</p><p>Please close all other applications.</p><br><label><input type="checkbox" id="agree-chk"> I agree to the terms and conditions</label></div>
+            <div style="padding:10px; text-align:right; background:#dcdcdc; border-top:1px solid #a0a0a0;"><button class="action-btn" onclick="runInstallProgress()">Install >></button></div>
+        `;
+        desktop.appendChild(installerWin);
+    }
+
+    function runInstallProgress() {
+        const chk = document.getElementById('agree-chk'); if (!chk || !chk.checked) { alert("You must agree to the terms!"); return; }
+        taskStage = 6; const content = document.getElementById('install-content');
+        content.innerHTML = `<p>Installing files...</p><p>C:\\Program Files\\SuperAntivirus\\core.dll</p><div class="progress-container"><div class="progress-fill" id="install-bar"></div></div>`;
+        let progress = 0; const bar = document.getElementById('install-bar');
+        const interval = setInterval(() => {
+            if (isGameOver) { clearInterval(interval); return; }
+            progress += Math.random() ; 
+            if (progress > 100) progress = 100; bar.style.width = progress + '%';
+            if (Math.random() > 0.8) spawnPopup(); 
+            if (progress >= 100) { clearInterval(interval); if (!isGameOver) finishGame(); }
+        }, 150);
+    }
+
+    function finishGame() {
+
+	if (isGameOver) return; // 如果已經死了就不能贏
+    
+    	hasWon = true;     // [關鍵修改] 設定為勝利狀態
+    	isGameOver = true; // 停止遊戲迴圈
+    
+    	// [關鍵修改] 強制關閉恐怖背景音和尖叫聲
+   	 audioScream.pause();
+   	 audioScream.currentTime = 0;
+
+        taskStage = 7; playSound('win');
+        if (installerWin) desktop.removeChild(installerWin);
+        const winScreen = document.createElement('div');
+        winScreen.style.cssText = "position:fixed; top:0; left:0; width:100%; height:100%; background:white; z-index:9999999; display:flex; justify-content:center; align-items:center; flex-direction:column;";
+        winScreen.innerHTML = `<h1 style="color:green; font-size:50px;">SYSTEM SECURED</h1><p>Virus removed successfully.</p><button onclick="location.reload()">Play Again</button>`;
+        document.body.appendChild(winScreen);
+    }
+
+// 在 gameLoop(); 的上面加上這段
+document.body.addEventListener('click', function() {
+    // 玩家一點擊畫面，就偷偷載入並播放一下下（無聲），解鎖瀏覽器限制
+    audioScream.play().then(() => {
+        audioScream.pause();
+        audioScream.currentTime = 0;
+    }).catch(() => {});
+}, { once: true });
+
+    gameLoop();
+</script>
+</body>
+</html>
