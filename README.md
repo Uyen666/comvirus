@@ -1,22 +1,35 @@
-# Win7 Chaos Simulator (網路病毒混沌模擬器)
+<h1 align="center">Win7 Chaos Simulator (comvirus)</h1>
 
-![Windows 7](https://img.shields.io/badge/OS-Windows%207-blue?style=flat-square)
-![HTML5](https://img.shields.io/badge/Frontend-HTML5%2FCSS3%2FJS-orange?style=flat-square)
-![Game Type](https://img.shields.io/badge/Game-Survival%20%2F%20Simulation-red?style=flat-square)
+<p align="center">
+  <strong>Playable Retro Windows 7 Aero Popup Malware Survival Simulator (Zero-Dependency HTML5 / CSS3 / JS)</strong><br />
+  擬真 Windows 7 網路病毒彈窗轟炸生存模擬器 — 在系統崩潰前完成防毒軟體下載與安裝
+</p>
 
-一個基於 Vanilla HTML/CSS/JavaScript 開發的擬真 **Windows 7 網路病毒生存模擬遊戲**。玩家必須在不斷湧現的系統錯誤與病毒彈窗轟炸下保持冷靜，完成搜尋、下載並成功安裝正版防毒軟體的任務，挽救崩潰邊緣的作業系統！
+<p align="center">
+  <a href="https://uyen666.github.io/comvirus/"><img src="https://img.shields.io/badge/Play%20Live-GitHub%20Pages-2ea043.svg?style=flat-square" alt="Play Live" /></a>
+  <img src="https://img.shields.io/badge/Style-Windows%207%20Aero-0078D7.svg?style=flat-square" alt="Windows 7 Aero" />
+  <img src="https://img.shields.io/badge/Stack-HTML5%20%7C%20CSS3%20%7C%20Vanilla%20JS-E34F26.svg?style=flat-square" alt="HTML5 CSS3 JS" />
+</p>
+
+<p align="center">
+  <a href="https://uyen666.github.io/comvirus/"><strong>▶ Play Now / 線上試玩</strong></a> · <a href="#-english">English</a> · <a href="#-繁體中文">繁體中文</a>
+</p>
 
 ---
 
-## 📋 目錄
-- [專案簡介](#專案簡介)
-- [專案架構](#專案架構)
-- [核心功能與特色](#核心功能與特色)
-- [遊戲方法與通關指南](#遊戲方法與通關指南)
-- [使用方法與執行方式](#使用方法與執行方式)
-- [開發技術說明](#開發技術說明)
+## 🇺🇸 English
+
+### Overview
+
+**Win7 Chaos Simulator** is a zero-dependency browser survival game recreating a 2000s Windows 7 Aero desktop under an escalating malware attack. Close timed viral popups before their self-destruct bars hit zero, dodge fake phishing ads, and navigate Internet Explorer to download and install **Super Antivirus 2026** across 7 increasingly frantic stages.
+
+- **Play Instantly**: Open the [Live Demo on GitHub Pages](https://uyen666.github.io/comvirus/) (click once anywhere to unlock browser Web Audio), or double-click `index.html` locally.
 
 ---
+
+## 🇹🇼 繁體中文
+
+一個基於 Vanilla HTML / CSS / JavaScript 開發的擬真 **Windows 7 網路病毒生存模擬遊戲**。支援直接於 [GitHub Pages 線上遊玩](https://uyen666.github.io/comvirus/)。
 
 ## 💻 專案簡介
 
@@ -26,7 +39,7 @@
 
 ## 🏗️ 專案架構
 
-本專案採用單檔案輕量化架構 design，主體邏輯與介面皆封裝於 [`index.html`](file:///c:/Users/%E6%9E%97%E5%B0%9A%E6%A5%B7/Desktop/ai%20game/%E7%B6%B2%E8%B7%AF%E7%97%85%E6%AF%92%E5%AE%A3%E5%82%B3/index.html) 中：
+本專案採用單檔案輕量化架構設計，主體邏輯與介面皆封裝於 [`index.html`](index.html) 中：
 
 ```
 網路病毒宣傳/
@@ -112,7 +125,7 @@ flowchart TD
 1. **取得專案**：
    將專案資料夾下載至本地端。
 2. **開啟遊戲**：
-   直接使用瀏覽器雙擊開啟 [`index.html`](file:///c:/Users/%E6%9E%97%E5%B0%9A%E6%A5%B7/Desktop/ai%20game/%E7%B6%B2%E8%B7%AF%E7%97%85%E6%AF%92%E5%AE%A3%E5%82%B3/index.html)。
+   直接使用瀏覽器雙擊開啟 [`index.html`](index.html)。
 3. **啟動音效**：
    開啟頁面後，**在畫面上任意點擊一次**以解鎖瀏覽器的音效自動播放限制（Autoplay policy），確保遊戲驚悚音效與錯誤聲正常播放。
 
