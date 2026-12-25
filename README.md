@@ -15,6 +15,10 @@
   <a href="https://uyen666.github.io/comvirus/"><strong>▶ Play Now / 線上試玩</strong></a> · <a href="#-english">English</a> · <a href="#-繁體中文">繁體中文</a>
 </p>
 
+<p align="center">
+  <img src="assets/screenshot.png" alt="Win7 Chaos Simulator gameplay preview" width="760" />
+</p>
+
 ---
 
 ## 🇺🇸 English
